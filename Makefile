@@ -35,7 +35,7 @@ test-%-community: build-%-community
 
 ## building
 
-build: build-ubi10 build-trixie
+build: build-ubi10 build-trixie build-ubi10-rootless build-trixie-rootless
 .PHONY: build
 
 build-trixie: build-trixie-community build-trixie-enterprise
@@ -48,6 +48,17 @@ build/trixie/coredb/%/.sentinel::
 > ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "trixie"
 > touch $@
 
+build-trixie-rootless: build-trixie-rootless-community build-trixie-rootless-enterprise
+.PHONY: build-trixie-rootless
+build-trixie-rootless-community: build/trixie-rootless/coredb/community/.sentinel
+.PHONY: build-trixie-rootless-community
+build-trixie-rootless-enterprise: build/trixie-rootless/coredb/enterprise/.sentinel
+.PHONY: build-trixie-rootless-enterprise
+build/trixie-rootless/coredb/%/.sentinel::
+> ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "trixie-rootless"
+> touch $@
+
+
 build-ubi10: build-ubi10-community build-ubi10-enterprise
 .PHONY: build-ubi10
 build-ubi10-community: build/ubi10/coredb/community/.sentinel
@@ -58,15 +69,29 @@ build/ubi10/coredb/%/.sentinel::
 > ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "ubi10"
 > touch $@
 
+build-ubi10-rootless: build-ubi10-rootless-community build-ubi10-rootless-enterprise
+.PHONY: build-ubi10-rootless
+build-ubi10-rootless-community: build/ubi10-rootless/coredb/community/.sentinel
+.PHONY: build-ubi10-rootless-community
+build-ubi10-rootless-enterprise: build/ubi10-rootless/coredb/enterprise/.sentinel
+.PHONY: build-ubi10-rootless-enterprise
+build/ubi10-rootless/coredb/%/.sentinel::
+> ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "ubi10-rootless"
+> touch $@
+
 ## tagging
 
-tag: tag-ubi10 tag-trixie
+tag: tag-ubi10 tag-trixie tag-ubi10-rootless tag-trixie-rootless
 .PHONY: tag
 
 tag-trixie: tag-trixie-community tag-trixie-enterprise
 .PHONY: tag-trixie
+tag-trixie-rootless: tag-trixie-rootless-community tag-trixie-rootless-enterprise
+.PHONY: tag-trixie-rootless
 tag-ubi10: tag-ubi10-community tag-ubi10-enterprise
 .PHONY: tag-ubi10
+tag-ubi10-rootless: tag-ubi10-rootless-community tag-ubi10-rootless-enterprise
+.PHONY: tag-ubi10-rootless
 
 tag-%-community: build-%-community
 > docker tag $$(cat ./build/${*}/coredb/.image-id-community) neo4j:$(NEO4JVERSION)-${*}
@@ -81,14 +106,18 @@ tag-%-enterprise: build-%-enterprise
 ## packaging and release
 
 # create release images and loadable images
-package: package-ubi10 package-trixie
+package: package-ubi10 package-trixie package-ubi10-rootless package-trixie-rootless
 .PHONY: package
 
 package-trixie: package-trixie-community package-trixie-enterprise package-trixie-release-artifacts
 .PHONY: package-trixie
+package-trixie-rootless: package-trixie-rootless-community package-trixie-rootless-enterprise package-trixie-rootless-release-artifacts
+.PHONY: package-trixie
 
 package-ubi10: package-ubi10-community package-ubi10-enterprise package-ubi10-release-artifacts
 .PHONY: package-ubi10
+package-ubi10-rootless: package-ubi10-rootless-community package-ubi10-rootless-enterprise package-ubi10-rootless-release-artifacts
+.PHONY: package-ubi10-rootless
 
 package-%-community:  tag-%-community
 > mkdir -p out
