@@ -58,7 +58,6 @@ build/trixie-rootless/coredb/%/.sentinel::
 > ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "trixie-rootless"
 > touch $@
 
-
 build-ubi10: build-ubi10-community build-ubi10-enterprise
 .PHONY: build-ubi10
 build-ubi10-community: build/ubi10/coredb/community/.sentinel
