@@ -120,8 +120,6 @@ public class TestBackupRestore {
                     "--include-metadata=all",
                     "--from=" + neoDBAddress));
             if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_202505)) {
-                // The server advertises localhost:6362, which the admin container cannot reach
-                // through the docker port mapping, so backup must use the --from address as given.
                 backupCommand.add("--remote-address-resolution=false");
             }
             backupCommand.add("neo4j");
