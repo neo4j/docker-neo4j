@@ -31,7 +31,7 @@ public class TestBackupRestore {
     // with authentication
     // with non-default user
     private final Logger log = LoggerFactory.getLogger(TestBackupRestore.class);
-    private static final Neo4jVersion NEO4J_VERSION_202505 = new Neo4jVersion(2025, 5, 0);
+    private static final Neo4jVersion NEO4J_VERSION_2026_12 = new Neo4jVersion(2026, 12, 0);
 
     @RegisterExtension
     public static TemporaryFolderManager temporaryFolderManager = new TemporaryFolderManager();
@@ -119,7 +119,7 @@ public class TestBackupRestore {
                     "--to-path=/backups",
                     "--include-metadata=all",
                     "--from=" + neoDBAddress));
-            if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_202505)) {
+            if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_2026_12)) {
                 backupCommand.add("--remote-address-resolution=false");
             }
             backupCommand.add("neo4j");
