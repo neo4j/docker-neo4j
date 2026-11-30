@@ -2,6 +2,7 @@ package com.neo4j.docker.utils;
 
 import com.github.dockerjava.api.command.InspectContainerResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import org.rnorth.ducttape.unreliables.Unreliables;
@@ -48,6 +49,7 @@ public class WaitStrategies {
      * @return container in the modified state.
      * */
     public static GenericContainer waitUntilContainerFinished(GenericContainer container, Duration timeout) {
+        container.setExposedPorts(List.of());
         container.setStartupCheckStrategy(new OneShotStartupCheckStrategy().withTimeout(timeout));
         container.waitingFor(new WaitUntilFinished(timeout));
         return container;
