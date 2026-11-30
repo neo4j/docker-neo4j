@@ -49,8 +49,6 @@ public class WaitStrategies {
      * @return container in the modified state.
      * */
     public static GenericContainer waitUntilContainerFinished(GenericContainer container, Duration timeout) {
-        // After start, Testcontainers waits up to 5s for every exposed port to be mapped. An exited container
-        // has no mappings, so a container that exits inside that window fails to start.
         container.setExposedPorts(List.of());
         container.setStartupCheckStrategy(new OneShotStartupCheckStrategy().withTimeout(timeout));
         container.waitingFor(new WaitUntilFinished(timeout));
