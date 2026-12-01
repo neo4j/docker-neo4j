@@ -121,6 +121,7 @@ public class TestBackupRestore {
                     "--from=" + neoDBAddress));
             if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_2026_12)) {
                 backupCommand.add("--remote-address-resolution=false");
+                backupCommand.add("--parallel-download=false");
             }
             backupCommand.add("neo4j");
             try (GenericContainer adminBackup = createAdminContainer(asDefaultUser)) {
