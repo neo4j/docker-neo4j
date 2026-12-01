@@ -12,7 +12,6 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Assertions;
@@ -23,6 +22,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.Network;
 import org.testcontainers.containers.output.Slf4jLogConsumer;
 import org.testcontainers.containers.wait.strategy.LogMessageWaitStrategy;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -31,7 +31,9 @@ public class TestBackupRestore {
     // with authentication
     // with non-default user
     private final Logger log = LoggerFactory.getLogger(TestBackupRestore.class);
-    private static final Neo4jVersion NEO4J_VERSION_2026_12 = new Neo4jVersion(2026, 12, 0);
+    private static final Neo4jVersion NEO4J_VERSION_2025_05 = new Neo4jVersion(2025, 5, 0);
+    private static final String NEO4J_HOST = "neo4j";
+    private static final String NEO4J_BACKUP_ADDRESS = NEO4J_HOST + ":6362";
 
     @RegisterExtension
     public static TemporaryFolderManager temporaryFolderManager = new TemporaryFolderManager();
@@ -46,7 +48,7 @@ public class TestBackupRestore {
                 "backup and restore only available in Neo4j Enterprise");
     }
 
-    private GenericContainer createDBContainer(boolean asDefaultUser, String password) {
+    private GenericContainer createDBContainer(boolean asDefaultUser, String password, Network network) {
         String auth = "none";
         if (!password.equalsIgnoreCase("none")) {
             auth = "neo4j/" + password;
@@ -58,9 +60,14 @@ public class TestBackupRestore {
                 .withEnv("NEO4J_ACCEPT_LICENSE_AGREEMENT", "yes")
                 .withEnv(confNames.get(Setting.BACKUP_ENABLED).envName, "true")
                 .withEnv(confNames.get(Setting.BACKUP_LISTEN_ADDRESS).envName, "0.0.0.0:6362")
-                .withExposedPorts(7474, 7687, 6362)
+                .withNetwork(network)
+                .withNetworkAliases(NEO4J_HOST)
+                .withExposedPorts(7474, 7687)
                 .withLogConsumer(new Slf4jLogConsumer(log))
                 .waitingFor(WaitStrategies.waitForNeo4jReady(password));
+        if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_2025_05)) {
+            container.withEnv("NEO4J_server_backup_advertised__address", NEO4J_BACKUP_ADDRESS);
+        }
         if (!asDefaultUser) {
             SetContainerUser.nonRootUser(container);
         }
@@ -103,7 +110,8 @@ public class TestBackupRestore {
 
         // BACKUP
         // start a database and populate data
-        try (GenericContainer neo4j = createDBContainer(asDefaultUser, password)) {
+        try (Network network = Network.newNetwork();
+                GenericContainer neo4j = createDBContainer(asDefaultUser, password, network)) {
             Path dataDir = temporaryFolderManager.createFolderAndMountAsVolume(neo4j, "/data");
             neo4j.start();
             DatabaseIO dbio = new DatabaseIO(neo4j);
@@ -111,23 +119,18 @@ public class TestBackupRestore {
             dbio.verifyInitialDataInContainer(dbUser, password);
 
             // start admin container to initiate backup
-            String neoDBAddress = neo4j.getHost() + ":" + neo4j.getMappedPort(6362);
-            List<String> backupCommand = new ArrayList<>(List.of(
-                    "neo4j-admin",
-                    "database",
-                    "backup",
-                    "--to-path=/backups",
-                    "--include-metadata=all",
-                    "--from=" + neoDBAddress));
-            if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_2026_12)) {
-                backupCommand.add("--remote-address-resolution=false");
-            }
-            backupCommand.add("neo4j");
             try (GenericContainer adminBackup = createAdminContainer(asDefaultUser)) {
                 adminBackup
-                        .withNetworkMode("host")
+                        .withNetwork(network)
                         .waitingFor(new LogMessageWaitStrategy().withRegEx("^Backup command completed.*"))
-                        .withCommand(backupCommand.toArray(new String[0]));
+                        .withCommand(
+                                "neo4j-admin",
+                                "database",
+                                "backup",
+                                "--to-path=/backups",
+                                "--include-metadata=all",
+                                "--from=" + NEO4J_BACKUP_ADDRESS,
+                                "neo4j");
 
                 backupDir = temporaryFolderManager.createFolderAndMountAsVolume(adminBackup, "/backups");
                 adminBackup.start();
