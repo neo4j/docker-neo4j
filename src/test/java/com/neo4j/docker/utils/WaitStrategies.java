@@ -10,6 +10,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.containers.wait.strategy.AbstractWaitStrategy;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.containers.wait.strategy.WaitStrategy;
 import org.testcontainers.utility.DockerStatus;
 
@@ -37,7 +38,10 @@ public class WaitStrategies {
     }
 
     public static WaitStrategy waitForBoltReady() {
-        return Wait.forHttp("/").forPort(7687).forStatusCode(200).withStartupTimeout(STARTUP_TIMEOUT_SECONDS);
+        return new WaitAllStrategy()
+                .withStrategy(Wait.forHttp("/").forPort(7687).forStatusCode(200))
+                .withStrategy(Wait.forLogMessage(".*INFO\\s+Started\\.\\s*", 1))
+                .withStartupTimeout(STARTUP_TIMEOUT_SECONDS);
     }
 
     /**For containers that will just run a command and exit automatically.
