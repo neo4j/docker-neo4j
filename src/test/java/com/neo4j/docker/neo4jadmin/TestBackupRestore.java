@@ -66,7 +66,7 @@ public class TestBackupRestore {
                 .withLogConsumer(new Slf4jLogConsumer(log))
                 .waitingFor(WaitStrategies.waitForNeo4jReady(password));
         if (TestSettings.NEO4J_VERSION.isAtLeastVersion(NEO4J_VERSION_2025_05)) {
-            container.withEnv("NEO4J_server_backup_advertised__address", NEO4J_BACKUP_ADDRESS);
+            container.withEnv(confNames.get(Setting.BACKUP_ADVERTISED_ADDRESS).envName, NEO4J_BACKUP_ADDRESS);
         }
         if (!asDefaultUser) {
             SetContainerUser.nonRootUser(container);

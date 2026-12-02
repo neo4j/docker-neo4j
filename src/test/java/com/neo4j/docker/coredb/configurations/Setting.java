@@ -2,6 +2,7 @@ package com.neo4j.docker.coredb.configurations;
 
 public enum Setting {
     APOC_EXPORT_FILE_ENABLED,
+    BACKUP_ADVERTISED_ADDRESS,
     BACKUP_ENABLED,
     BACKUP_LISTEN_ADDRESS,
     BROWSER_ALLOW_OUTGOING_CONNECTIONS,

@@ -11,6 +11,7 @@ public class Configuration {
     private static Map<Setting, Configuration> CONFIGURATIONS_5X = new EnumMap<Setting, Configuration>(Setting.class) {
         {
             put(Setting.APOC_EXPORT_FILE_ENABLED, new Configuration("apoc.export.file.enabled"));
+            put(Setting.BACKUP_ADVERTISED_ADDRESS, new Configuration("server.backup.advertised_address"));
             put(Setting.BACKUP_ENABLED, new Configuration("server.backup.enabled"));
             put(Setting.BACKUP_LISTEN_ADDRESS, new Configuration("server.backup.listen_address"));
             put(Setting.BROWSER_ALLOW_OUTGOING_CONNECTIONS, new Configuration("browser.allow_outgoing_connections"));
