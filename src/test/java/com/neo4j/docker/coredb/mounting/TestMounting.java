@@ -29,7 +29,7 @@ import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.containers.wait.strategy.Wait;
 
 public class TestMounting {
-    private static Logger log = LoggerFactory.getLogger(TestMounting.class);
+    private Logger log = LoggerFactory.getLogger(TestMounting.class);
 
     @RegisterExtension
     public static TemporaryFolderManager temporaryFolderManager = new TemporaryFolderManager();

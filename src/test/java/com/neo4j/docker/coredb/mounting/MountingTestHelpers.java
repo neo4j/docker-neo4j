@@ -16,9 +16,14 @@ public class MountingTestHelpers {
         final int groupId;
 
         KnownFileOwners(String userGroupId) {
-            String[] split = userGroupId.split(":");
-            this.userId = Integer.parseInt(split[0]);
-            this.groupId = Integer.parseInt(split[1]);
+            try {
+                String[] split = userGroupId.split(":");
+                this.userId = Integer.parseInt(split[0]);
+                this.groupId = Integer.parseInt(split[1]);
+            } catch (IndexOutOfBoundsException ex) {
+                throw new RuntimeException(
+                        "User %s could not parse uid and gid from \"%s\"".formatted(this.name(), userGroupId), ex);
+            }
         }
     }
 
