@@ -92,7 +92,7 @@ elif [[ "$MAJOR" -gt 2024 ]]; then
     --tag "${REPOSITORY}:community-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:community-debian" \
     --tag "${REPOSITORY}:community" \
-    --tag "${REPOSITORY}:trixie" \
+    --tag "${REPOSITORY}:${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:debian" \
     --tag "${REPOSITORY}:latest"
 
@@ -112,7 +112,7 @@ elif [[ "$MAJOR" -gt 2024 ]]; then
     --tag "${REPOSITORY}:${MAJOR}-community-redhat" \
     --tag "${REPOSITORY}:community-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:community-redhat" \
-    --tag "${REPOSITORY}:ubi10" \
+    --tag "${REPOSITORY}:${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:redhat"
 
     docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-${LATEST_REDHAT}" \
