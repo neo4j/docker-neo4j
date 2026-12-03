@@ -48,75 +48,77 @@ done
 
 echo "Adding extra tags..."
 
+LATEST_DEBIAN="trixie"
+LATEST_REDHAT="ubi10"
 MAJOR=$(get_major_from_version "${NEO4JVERSION}")
 
 if [[ "$MAJOR" == "5" ]]; then
     echo "Tagging ${MAJOR}..."
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-trixie" \
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-community-debian" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-community" \
     --tag "${REPOSITORY}:${NEO4JVERSION}" \
-    --tag "${REPOSITORY}:${MAJOR}-community-trixie" \
+    --tag "${REPOSITORY}:${MAJOR}-community-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${MAJOR}-community-debian" \
     --tag "${REPOSITORY}:${MAJOR}-community" \
     --tag "${REPOSITORY}:${MAJOR}"
 
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-trixie" \
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-enterprise-debian" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-enterprise" \
-    --tag "${REPOSITORY}:${MAJOR}-enterprise-trixie" \
+    --tag "${REPOSITORY}:${MAJOR}-enterprise-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${MAJOR}-enterprise-debian" \
     --tag "${REPOSITORY}:${MAJOR}-enterprise"
 
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-ubi10" \
-    --tag "${REPOSITORY}:${NEO4JVERSION}-ubi10" \
-    --tag "${REPOSITORY}:${MAJOR}-community-ubi10" \
-    --tag "${REPOSITORY}:${MAJOR}-ubi10"
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-${LATEST_REDHAT}" \
+    --tag "${REPOSITORY}:${NEO4JVERSION}-${LATEST_REDHAT}" \
+    --tag "${REPOSITORY}:${MAJOR}-community-${LATEST_REDHAT}" \
+    --tag "${REPOSITORY}:${MAJOR}-${LATEST_REDHAT}"
 
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-ubi10" \
-    --tag "${REPOSITORY}:${MAJOR}-enterprise-ubi10"
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-${LATEST_REDHAT}" \
+    --tag "${REPOSITORY}:${MAJOR}-enterprise-${LATEST_REDHAT}"
 
 
 elif [[ "$MAJOR" -gt 2024 ]]; then
     echo "Tagging calver ${MAJOR}..."
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-trixie" \
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-community-debian" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-community" \
     --tag "${REPOSITORY}:${NEO4JVERSION}" \
-    --tag "${REPOSITORY}:${MAJOR}-community-trixie" \
+    --tag "${REPOSITORY}:${MAJOR}-community-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${MAJOR}-community-debian" \
     --tag "${REPOSITORY}:${MAJOR}-community" \
     --tag "${REPOSITORY}:${MAJOR}" \
-    --tag "${REPOSITORY}:community-trixie" \
+    --tag "${REPOSITORY}:community-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:community-debian" \
     --tag "${REPOSITORY}:community" \
-    --tag "${REPOSITORY}:trixie" \
+    --tag "${REPOSITORY}:${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:debian" \
     --tag "${REPOSITORY}:latest"
 
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-trixie" \
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-enterprise-debian" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-enterprise" \
-    --tag "${REPOSITORY}:${MAJOR}-enterprise-trixie" \
+    --tag "${REPOSITORY}:${MAJOR}-enterprise-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:${MAJOR}-enterprise-debian" \
     --tag "${REPOSITORY}:${MAJOR}-enterprise" \
-    --tag "${REPOSITORY}:enterprise-trixie" \
+    --tag "${REPOSITORY}:enterprise-${LATEST_DEBIAN}" \
     --tag "${REPOSITORY}:enterprise-debian" \
     --tag "${REPOSITORY}:enterprise"
 
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-ubi10" \
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-community-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-community-redhat" \
-    --tag "${REPOSITORY}:${MAJOR}-community-ubi10" \
+    --tag "${REPOSITORY}:${MAJOR}-community-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:${MAJOR}-community-redhat" \
-    --tag "${REPOSITORY}:community-ubi10" \
+    --tag "${REPOSITORY}:community-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:community-redhat" \
-    --tag "${REPOSITORY}:ubi10" \
+    --tag "${REPOSITORY}:${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:redhat"
 
-    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-ubi10" \
+    docker buildx imagetools create "${REPOSITORY}:${NEO4JVERSION}-enterprise-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:${NEO4JVERSION}-enterprise-redhat" \
-    --tag "${REPOSITORY}:${MAJOR}-enterprise-ubi10" \
+    --tag "${REPOSITORY}:${MAJOR}-enterprise-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:${MAJOR}-enterprise-redhat" \
-    --tag "${REPOSITORY}:enterprise-ubi10" \
+    --tag "${REPOSITORY}:enterprise-${LATEST_REDHAT}" \
     --tag "${REPOSITORY}:enterprise-redhat"
 fi

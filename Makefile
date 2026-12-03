@@ -35,18 +35,8 @@ test-%-community: build-%-community
 
 ## building
 
-build: build-ubi9 build-ubi10 build-bullseye build-trixie
+build: build-ubi10 build-trixie
 .PHONY: build
-
-build-bullseye: build-bullseye-community build-bullseye-enterprise
-.PHONY: build-bullseye
-build-bullseye-community: build/bullseye/coredb/community/.sentinel
-.PHONY: build-bullseye-community
-build-bullseye-enterprise: build/bullseye/coredb/enterprise/.sentinel
-.PHONY: build-bullseye-enterprise
-build/bullseye/coredb/%/.sentinel::
-> ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "bullseye"
-> touch $@
 
 build-trixie: build-trixie-community build-trixie-enterprise
 .PHONY: build-trixie
@@ -56,16 +46,6 @@ build-trixie-enterprise: build/trixie/coredb/enterprise/.sentinel
 .PHONY: build-trixie-enterprise
 build/trixie/coredb/%/.sentinel::
 > ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "trixie"
-> touch $@
-
-build-ubi9: build-ubi9-community build-ubi9-enterprise
-.PHONY: build-ubi9
-build-ubi9-community: build/ubi9/coredb/community/.sentinel
-.PHONY: build-ubi9-community
-build-ubi9-enterprise: build/ubi9/coredb/enterprise/.sentinel
-.PHONY: build-ubi9-enterprise
-build/ubi9/coredb/%/.sentinel::
-> ./build-scripts/build-docker-image.sh $(NEO4JVERSION) "${*}" "ubi9"
 > touch $@
 
 build-ubi10: build-ubi10-community build-ubi10-enterprise
@@ -80,15 +60,11 @@ build/ubi10/coredb/%/.sentinel::
 
 ## tagging
 
-tag: tag-ubi9 tag-ubi10 tag-bullseye tag-trixie
+tag: tag-ubi10 tag-trixie
 .PHONY: tag
 
-tag-bullseye: tag-bullseye-community tag-bullseye-enterprise
-.PHONY: tag-bullseye
 tag-trixie: tag-trixie-community tag-trixie-enterprise
 .PHONY: tag-trixie
-tag-ubi9: tag-ubi9-community tag-ubi9-enterprise
-.PHONY: tag-ubi9
 tag-ubi10: tag-ubi10-community tag-ubi10-enterprise
 .PHONY: tag-ubi10
 
@@ -105,17 +81,11 @@ tag-%-enterprise: build-%-enterprise
 ## packaging and release
 
 # create release images and loadable images
-package: package-ubi9 package-ubi10 package-bullseye package-trixie
+package: package-ubi10 package-trixie
 .PHONY: package
-
-package-bullseye: package-bullseye-community package-bullseye-enterprise package-bullseye-release-artifacts
-.PHONY: package-bullseye
 
 package-trixie: package-trixie-community package-trixie-enterprise package-trixie-release-artifacts
 .PHONY: package-trixie
-
-package-ubi9: package-ubi9-community package-ubi9-enterprise package-ubi9-release-artifacts
-.PHONY: package-ubi9
 
 package-ubi10: package-ubi10-community package-ubi10-enterprise package-ubi10-release-artifacts
 .PHONY: package-ubi10

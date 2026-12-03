@@ -16,8 +16,8 @@ Development is tested on Ubuntu and OSX. It will probably work on other Linuxes.
 # Building the Image
 
 There are two supported base operating systems that the docker image can be build upon:
- * debian, based off `debian:bullseye-slim`.
- * RedHat ubi9, based off `redhat/ubi9-minimal`. Only available for 4.4 onwards.
+ * debian, based off `debian:trixie-slim`.
+ * RedHat ubi10, based off `redhat/ubi10-minimal`.
 
 On top of that there is also the choice Neo4j version, and whether to build `community` or `enterprise` edition Neo4j.
 
@@ -27,21 +27,21 @@ You probably want to create the neo4j image with whatever base image and communi
 
 Here are some examples:
 ```bash
-# 5.9.0 community edition and debian 
-NEO4JVERSION=5.9.0 make tag-debian-community
-# creates tag neo4j:5.9.0-debian
+# 5.9.0 community edition and trixie 
+NEO4JVERSION=5.9.0 make tag-trixie-community
+# creates tag neo4j:5.9.0-trixie
 
-# 4.4.20 community edition and redhat ubi9
-NEO4JVERSION=4.4.20 make tag-ubi9-community
-# creates tag neo4j:4.4.20-ubi9
+# 4.4.20 community edition and redhat ubi10
+NEO4JVERSION=4.4.20 make tag-ubi10-community
+# creates tag neo4j:4.4.20-ubi10
 
-# 5.2.0 enterprise edition and debian 
-NEO4JVERSION=5.2.0 make tag-debian-enterprise
-# creates tag neo4j:5.2.0-enterprise-debian
+# 5.2.0 enterprise edition and trixie 
+NEO4JVERSION=5.2.0 make tag-trixie-enterprise
+# creates tag neo4j:5.2.0-enterprise-trixie
 
-# 4.4.0 enterprise edition and redhat ubi9
-NEO4JVERSION=4.4.0 make tag-ubi9-enterprise
-# creates tag neo4j:4.4.0-enterprise-ubi9
+# 4.4.0 enterprise edition and redhat ubi10
+NEO4JVERSION=4.4.0 make tag-ubi10-enterprise
+# creates tag neo4j:4.4.0-enterprise-ubi10
 ```
 
 ## The build script
@@ -49,10 +49,10 @@ NEO4JVERSION=4.4.0 make tag-ubi9-enterprise
 The build script [build-docker-image.sh](./build-scripts/build-docker-image.sh) will take these options and produce a Neo4j image and a neo4j-admin image, for the combination you request.
 For example:
 ```bash
-#  debian based 4.4.22 community edition:
-./build-docker-image.sh 4.4.22 community debian
-#  redhat-ubi9 based 5.9.0 enterprise edition:
-./build-docker-image.sh 5.9.0 enterprise ubi9
+#  trixie based 4.4.22 community edition:
+./build-docker-image.sh 4.4.22 community trixie
+#  redhat-ubi10 based 5.9.0 enterprise edition:
+./build-docker-image.sh 5.9.0 enterprise ubi10
 ```
 The make script will automatically download the source files needed to build the images.
 You just need to specify the **full** Neo4j version including major, minor and patch numbers.
@@ -76,7 +76,7 @@ For each action, it can be broken down by base image and community/enterprise ty
 For example `build`, has the following make targets:
 * `build`. Builds *every* variant.
 * `build-trixie`. Builds debian community and enterprise.
-* `build-ubi10`. Builds redhat-ubi9 community and enterprise.
+* `build-ubi10`. Builds redhat-ubi10 community and enterprise.
 * `build-trixie-community`
 * `build-trixie-enterprise`
 * `build-ubi10-community`
@@ -86,13 +86,13 @@ The other actions have the same targets.
 
 This is an example of calling one of the build targets:
 ```bash
-NEO4JVERSION=4.4.4 make clean build-debian
+NEO4JVERSION=4.4.4 make clean build-trixie
 ```
-This will build community and enterprise, coredb and neo4j-admin, all based on debian.
+This will build community and enterprise, coredb and neo4j-admin, all based on trixie.
 
-To build and then tag all debian neo4j images, use `tag`. For example:
+To build and then tag all trixie neo4j images, use `tag`. For example:
 ```bash
-NEO4JVERSION=4.4.4 make clean tag-debian
+NEO4JVERSION=4.4.4 make clean tag-trixie
 ```
 
 ## Building ARM64 based images
