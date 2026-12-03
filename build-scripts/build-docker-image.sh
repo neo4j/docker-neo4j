@@ -12,12 +12,12 @@ function usage
 {
     echo >&2 "USAGE: $0 <version> <edition> <operating system>
     For example:
-        $0 4.4.10 community bullseye
-        $0 5.10.0 enterprise ubi9
+        $0 4.4.10 community trixie
+        $0 5.10.0 enterprise ubi10
     Version and operating system can also be set in the environment.
     For example:
-        NEO4JVERSION=4.4.10 NEO4JEDITION=community IMAGE_OS=bullseye $0
-        NEO4JVERSION=5.10.0 NEO4JEDITION=enterprise IMAGE_OS=ubi9 $0
+        NEO4JVERSION=4.4.10 NEO4JEDITION=community IMAGE_OS=trixie $0
+        NEO4JVERSION=5.10.0 NEO4JEDITION=enterprise IMAGE_OS=ubi10 $0
     "
     exit 1
 }
