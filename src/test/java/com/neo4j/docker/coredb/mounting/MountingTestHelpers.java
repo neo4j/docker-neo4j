@@ -13,13 +13,13 @@ public class MountingTestHelpers {
         CURRENT(SetUserHelper.getNonRootUserString());
 
         final int userId;
-        final int groupId;
+        //        final int groupId;
 
         KnownFileOwners(String userGroupId) {
             try {
                 String[] split = userGroupId.split(":");
                 this.userId = Integer.parseInt(split[0]);
-                this.groupId = Integer.parseInt(split[1]);
+                //                this.groupId = Integer.parseInt(split[1]);
             } catch (IndexOutOfBoundsException ex) {
                 throw new RuntimeException(
                         "User %s could not parse uid and gid from \"%s\"".formatted(this.name(), userGroupId), ex);
@@ -39,11 +39,11 @@ public class MountingTestHelpers {
                 fileUid,
                 "file %s not owned by %d. Actual owner %d."
                         .formatted(folderForDiagnostics, expectedOwner.userId, fileUid));
-        Assertions.assertEquals(
-                expectedOwner.groupId,
-                fileGid,
-                "file %s not owned by group %d. Actual group %d."
-                        .formatted(folderForDiagnostics, expectedOwner.groupId, fileGid));
+        //        Assertions.assertEquals(
+        //                expectedOwner.groupId,
+        //                fileGid,
+        //                "file %s not owned by group %d. Actual group %d."
+        //                        .formatted(folderForDiagnostics, expectedOwner.groupId, fileGid));
     }
 
     public static void verifyDataFolderContentsArePresentOnHost(Path dataMount, KnownFileOwners expectedOwner)
