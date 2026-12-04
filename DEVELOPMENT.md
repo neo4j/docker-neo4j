@@ -49,10 +49,10 @@ NEO4JVERSION=4.4.0 make tag-ubi10-enterprise
 The build script [build-docker-image.sh](./build-scripts/build-docker-image.sh) will take these options and produce a Neo4j image and a neo4j-admin image, for the combination you request.
 For example:
 ```bash
-#  trixie based 4.4.22 community edition:
-./build-docker-image.sh 4.4.22 community trixie
-#  redhat-ubi10 based 5.9.0 enterprise edition:
-./build-docker-image.sh 5.9.0 enterprise ubi10
+#  debian trixie based 2025.04.0 community edition:
+./build-docker-image.sh 2025.04.0 community trixie
+#  redhat-ubi9 based 5.9.0 enterprise edition:
+./build-docker-image.sh 5.9.0 enterprise ubi9
 ```
 The make script will automatically download the source files needed to build the images.
 You just need to specify the **full** Neo4j version including major, minor and patch numbers.
@@ -128,7 +128,9 @@ $ NEO4JVERSION=4.0.0-alpha05 make clean build
 
 ### If building an image from your local Neo4j repository
 
-This isn't recommended since you will need to package your Neo4j tar with the browser so that neo4j will be responsive on 7474 and 7687.
+> [!WARNING]
+> Doing this means the browser won't be included in your image, and the container will not be responsive on port 7474. 
+> The bolt port 7687 should still work. 
 
 1. Clone the Neo4j github repository and checkout the branch you want.
 3. Run `mvn install` plus whatever maven build flags you like. This should install the latest neo4j jars into the maven cache.
