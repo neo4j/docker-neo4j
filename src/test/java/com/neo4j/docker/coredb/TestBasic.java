@@ -7,6 +7,7 @@ import static org.testcontainers.shaded.org.awaitility.Awaitility.await;
 import com.github.dockerjava.api.command.KillContainerCmd;
 import com.github.dockerjava.api.command.StopContainerCmd;
 import com.neo4j.docker.utils.DatabaseIO;
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.Neo4jAssertions;
 import com.neo4j.docker.utils.Neo4jVersion;
 import com.neo4j.docker.utils.TemporaryFolderManager;
@@ -87,13 +88,14 @@ public class TestBasic {
         String logsOut;
         try (GenericContainer<?> container =
                 new GenericContainer<>(TestSettings.IMAGE_ID).withLogConsumer(new Slf4jLogConsumer(log))) {
+            LogCapture capture = LogCapture.attachTo(container);
             WaitStrategies.waitUntilContainerFinished(container, Duration.ofSeconds(30));
             // container start should fail due to licensing.
             Assertions.assertThrows(
                     ContainerLaunchException.class,
                     container::start,
                     "Neo4j did not notify about accepting the license agreement");
-            logsOut = container.getLogs();
+            logsOut = capture.logs();
         }
         // double check the container didn't warn and start neo4j anyway
         Assertions.assertTrue(

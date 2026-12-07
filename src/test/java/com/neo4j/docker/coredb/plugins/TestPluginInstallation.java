@@ -7,6 +7,7 @@ import com.neo4j.docker.coredb.configurations.Configuration;
 import com.neo4j.docker.coredb.configurations.Setting;
 import com.neo4j.docker.utils.DatabaseIO;
 import com.neo4j.docker.utils.HttpServerTestExtension;
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.Neo4jVersion;
 import com.neo4j.docker.utils.SetUserHelper;
 import com.neo4j.docker.utils.TemporaryFolderManager;
@@ -137,10 +138,11 @@ public class TestPluginInstallation {
                     .withEnv(Neo4jPluginEnv.get(), "[\"notarealplugin\"]")
                     .withEnv("NEO4J_ACCEPT_LICENSE_AGREEMENT", "yes")
                     .withLogConsumer(new Slf4jLogConsumer(log));
+            LogCapture capture = LogCapture.attachTo(container);
             WaitStrategies.waitUntilContainerFinished(container, Duration.ofSeconds(30));
             Assertions.assertThrows(ContainerLaunchException.class, container::start);
             // the container should output a helpful message and quit
-            String stdout = container.getLogs();
+            String stdout = capture.logs();
             Assertions.assertTrue(stdout.contains("\"notarealplugin\" is not a known Neo4j plugin. Options are:"));
             Assertions.assertFalse(stdout.contains("_testing"), "Fake _testing plugin is exposed.");
         }
@@ -155,10 +157,11 @@ public class TestPluginInstallation {
                     .withEnv(Neo4jPluginEnv.get(), "[\"apoc\", \"notarealplugin\"]")
                     .withEnv("NEO4J_ACCEPT_LICENSE_AGREEMENT", "yes")
                     .withLogConsumer(new Slf4jLogConsumer(log));
+            LogCapture capture = LogCapture.attachTo(container);
             WaitStrategies.waitUntilContainerFinished(container, Duration.ofSeconds(30));
             Assertions.assertThrows(ContainerLaunchException.class, container::start);
             // the container should output a helpful message and quit
-            String stdout = container.getLogs();
+            String stdout = capture.logs();
             Assertions.assertTrue(stdout.contains("\"notarealplugin\" is not a known Neo4j plugin. Options are:"));
             Assertions.assertFalse(
                     stdout.contains(StubPluginHelper.PLUGIN_ENV_NAME), "Fake _testing plugin is exposed.");
