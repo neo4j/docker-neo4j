@@ -276,7 +276,9 @@ public class TestConfSettings {
                 put(Setting.DEFAULT_LISTEN_ADDRESS, "127.0.0.1");
             }
         };
-        if (TestSettings.EDITION == TestSettings.Edition.ENTERPRISE) {
+        // Neo4j stopped migrating the 4.4 clustering setting names in 2026.12.
+        if (TestSettings.EDITION == TestSettings.Edition.ENTERPRISE
+                && TestSettings.NEO4J_VERSION.isOlderThan(Neo4jVersion.NEO4J_VERSION_202612)) {
             expectedValues.put(Setting.CLUSTER_TRANSACTION_ADDRESS, "1.2.3.4:8000");
             expectedValues.put(Setting.CLUSTER_RAFT_ADDRESS, "1.2.3.4:9000");
         }
