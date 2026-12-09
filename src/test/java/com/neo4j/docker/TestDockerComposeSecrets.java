@@ -25,10 +25,12 @@ import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.ComposeContainer;
 import org.testcontainers.containers.output.Slf4jLogConsumer;
 import org.testcontainers.containers.output.ToStringConsumer;
+import org.testcontainers.utility.DockerImageName;
 
 public class TestDockerComposeSecrets {
     private final Logger log = LoggerFactory.getLogger(TestDockerComposeSecrets.class);
 
+    private static final DockerImageName COMPOSE_IMAGE = DockerImageName.parse("docker:24.0.2");
     private static final int DEFAULT_BOLT_PORT = 7687;
     private static final int DEFAULT_HTTP_PORT = 7474;
     private static final Path TEST_RESOURCES_PATH = Paths.get("src", "test", "resources", "dockersecrets");
@@ -44,7 +46,9 @@ public class TestDockerComposeSecrets {
     }
 
     private ComposeContainer createContainer(File composeFile, Path containerRootDir, String serviceName) {
-        var container = new ComposeContainer(composeFile);
+        // Testcontainers 2.x runs the local `docker compose` CLI when no image is given, which the test container
+        // doesn't have. Naming the image keeps the 1.x behaviour of running compose inside a container.
+        var container = new ComposeContainer(COMPOSE_IMAGE, composeFile);
 
         container
                 .withExposedService(serviceName, DEFAULT_BOLT_PORT)

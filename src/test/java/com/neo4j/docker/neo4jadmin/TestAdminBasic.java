@@ -1,5 +1,6 @@
 package com.neo4j.docker.neo4jadmin;
 
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.TestSettings;
 import com.neo4j.docker.utils.WaitStrategies;
 import java.time.Duration;
@@ -36,13 +37,14 @@ public class TestAdminBasic {
         String logsOut;
         try (GenericContainer container =
                 new GenericContainer(TestSettings.ADMIN_IMAGE_ID).withLogConsumer(new Slf4jLogConsumer(log))) {
+            LogCapture capture = LogCapture.attachTo(container);
             WaitStrategies.waitUntilContainerFinished(container, Duration.ofSeconds(30));
             // container start should fail due to licensing.
             Assertions.assertThrows(
                     ContainerLaunchException.class,
                     container::start,
                     "Neo4j did not notify about accepting the license agreement");
-            logsOut = container.getLogs();
+            logsOut = capture.logs();
         }
         // double check the container didn't warn and start neo4j anyway
         Assertions.assertTrue(

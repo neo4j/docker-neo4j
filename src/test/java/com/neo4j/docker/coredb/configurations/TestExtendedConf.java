@@ -1,5 +1,6 @@
 package com.neo4j.docker.coredb.configurations;
 
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.Neo4jVersion;
 import com.neo4j.docker.utils.SetUserHelper;
 import com.neo4j.docker.utils.TemporaryFolderManager;
@@ -119,6 +120,7 @@ public class TestExtendedConf {
         chmodConfFilePermissions(confFolder.resolve("neo4j.conf"));
 
         try (GenericContainer container = createContainer(password)) {
+            LogCapture capture = LogCapture.attachTo(container);
             SetUserHelper.containerAsNonRootUser(container);
             container.withFileSystemBind("/etc/passwd", "/etc/passwd", BindMode.READ_ONLY);
             container.withFileSystemBind("/etc/group", "/etc/group", BindMode.READ_ONLY);
@@ -131,7 +133,7 @@ public class TestExtendedConf {
             Assertions.assertThrows(
                     ContainerLaunchException.class, () -> container.start(), "Container should have errored on start");
 
-            String logs = container.getLogs();
+            String logs = capture.logs();
             // check that error messages from neo4j are visible in docker logs
             Assertions.assertTrue(logs.contains("Error evaluating value for setting '" + logRotationConfig.name + "'"));
             // check that error messages from the command that failed are visible in docker logs

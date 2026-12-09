@@ -3,6 +3,7 @@ package com.neo4j.docker.coredb;
 import com.neo4j.docker.coredb.configurations.Configuration;
 import com.neo4j.docker.coredb.configurations.Setting;
 import com.neo4j.docker.utils.DatabaseIO;
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.Neo4jVersion;
 import com.neo4j.docker.utils.SetUserHelper;
 import com.neo4j.docker.utils.TemporaryFolderManager;
@@ -23,7 +24,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.output.OutputFrame;
 import org.testcontainers.containers.output.Slf4jLogConsumer;
 import org.testcontainers.containers.output.WaitingConsumer;
 
@@ -192,6 +192,7 @@ public class TestAuthentication {
     @Test
     void testFailsIfSecretsFileSetButMissing() {
         try (GenericContainer failContainer = createContainer(true)) {
+            LogCapture capture = LogCapture.attachTo(failContainer);
             WaitStrategies.waitUntilContainerFinished(failContainer, Duration.ofSeconds(30));
             failContainer.withEnv(NEO4J_AUTH_FILE_ENV, "/secrets/doesnotexist.secret");
 
@@ -200,7 +201,7 @@ public class TestAuthentication {
                     failContainer::start,
                     "Neo4j started even though the password file does not exist");
             // an error message should be printed to stderr
-            String errors = failContainer.getLogs(OutputFrame.OutputType.STDERR);
+            String errors = capture.stderr();
             Assertions.assertTrue(
                     errors.contains("The password file '/secrets/doesnotexist.secret' does not exist"),
                     "Did not error about missing password file. Actual error was: " + errors);
@@ -298,12 +299,13 @@ public class TestAuthentication {
             } else {
                 failContainer.withEnv("NEO4J_AUTH", "neo4j/" + shortPassword);
             }
+            LogCapture capture = LogCapture.attachTo(failContainer);
             WaitStrategies.waitUntilContainerFinished(failContainer, Duration.ofSeconds(30));
             Assertions.assertThrows(
                     ContainerLaunchException.class,
                     failContainer::start,
                     "Neo4j started even though initial password was too short");
-            String logsOut = failContainer.getLogs();
+            String logsOut = capture.logs();
             Assertions.assertTrue(
                     logsOut.contains("Invalid value for password"), "did not error due to too short password");
             Assertions.assertFalse(
@@ -326,6 +328,7 @@ public class TestAuthentication {
                 failContainer.withEnv("NEO4J_AUTH", "neo4j/" + shortPassword);
             }
 
+            LogCapture capture = LogCapture.attachTo(failContainer);
             WaitStrategies.waitUntilContainerFinished(failContainer, Duration.ofSeconds(30))
                     .withEnv(
                             Configuration.getConfigurationNameMap().get(Setting.MINIMUM_PASSWORD_LENGTH).envName, "20");
@@ -333,7 +336,7 @@ public class TestAuthentication {
                     ContainerLaunchException.class,
                     failContainer::start,
                     "Neo4j started even though initial password was too short");
-            String logsOut = failContainer.getLogs();
+            String logsOut = capture.logs();
             Assertions.assertTrue(
                     logsOut.contains("Invalid value for password"), "did not error due to too short password");
             Assertions.assertFalse(

@@ -1,5 +1,6 @@
 package com.neo4j.docker.neo4jadmin;
 
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.TestSettings;
 import com.neo4j.docker.utils.WaitStrategies;
 import java.time.Duration;
@@ -27,15 +28,17 @@ public class TestReport {
     @Test
     void shouldErrorHelpfullyIfAdminReport() {
         try (GenericContainer container = createAdminContainer()) {
+            LogCapture capture = LogCapture.attachTo(container);
             Assertions.assertThrows(ContainerLaunchException.class, container::start);
+            String logs = capture.logs();
             Assertions.assertTrue(
-                    container.getLogs().contains("To run the report tool inside a neo4j container, do:"),
+                    logs.contains("To run the report tool inside a neo4j container, do:"),
                     "did not error about needing to run in the same container as the database." + " Actual logs:"
-                            + container.getLogs());
+                            + logs);
             Assertions.assertTrue(
-                    container.getLogs().contains("docker exec <CONTAINER NAME> neo4j-admin-report"),
+                    logs.contains("docker exec <CONTAINER NAME> neo4j-admin-report"),
                     "did not error about needing to run in the same container as the database." + " Actual logs:"
-                            + container.getLogs());
+                            + logs);
         }
     }
 }
