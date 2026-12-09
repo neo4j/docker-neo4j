@@ -249,10 +249,10 @@ public class TestPluginInstallation {
     void testPluginIsMovedToMountedFolderAndIsLoadedCorrectly(boolean asDefaultUser) throws Exception {
         try (GenericContainer container = createContainerWithTestingPlugin(asDefaultUser)) {
             Path pluginsFolder = temporaryFolderManager.createFolderAndMountAsVolume(container, "/plugins");
+            stubPluginHelper.createStubPluginForVersion(pluginsFolder, NEO4J_VERSION);
             if (TestSettings.BASE_OS.isRootless() && asDefaultUser) {
                 SetUserHelper.setFolderOwnerToNeo4j(pluginsFolder);
             }
-            stubPluginHelper.createStubPluginForVersion(pluginsFolder, NEO4J_VERSION);
             container.start();
             Assertions.assertTrue(
                     pluginsFolder
