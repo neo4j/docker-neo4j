@@ -11,12 +11,12 @@
 
 	<properties>
 		<java.version>21</java.version>
-		<junit.version>5.11.0</junit.version>
-		<neo4j.driver.version>5.26.0</neo4j.driver.version>
-		<spotless.version>3.4.0</spotless.version>
-		<surefire.version>3.1.2</surefire.version>
+		<junit.version>5.14.5</junit.version>
+		<neo4j.driver.version>5.28.15</neo4j.driver.version>
+		<spotless.version>3.12.0</spotless.version>
+		<surefire.version>3.6.1</surefire.version>
 		<testcontainers.version>2.0.5</testcontainers.version>
-		<slf4j.version>2.0.17</slf4j.version>
+		<slf4j.version>2.0.20</slf4j.version>
 	</properties>
 
 	<profiles>
@@ -50,7 +50,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.7.0</version>
+				<version>3.16.0</version>
 				<configuration>
 					<source>${java.version}</source>
 					<target>${java.version}</target>
@@ -140,7 +140,7 @@
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
-			<version>2.8.9</version>
+			<version>2.15.0</version>
 			<scope>test</scope>
 		</dependency>
 		<!--  For creating archives of test data -->
@@ -153,13 +153,13 @@
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
-			<version>2.21.0</version>
+			<version>2.22.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
-			<version>3.19.0</version>
+			<version>3.22.0</version>
 		</dependency>
 	</dependencies>
 
